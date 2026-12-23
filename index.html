@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar Harga Katalog</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #f6f7f9;
+      color: #111827;
+    }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .meta { font-size: 13px; color: #4b5563; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 14px;
+    }
+    input { flex: 1; min-width: 220px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #eef2f7; text-align: left; white-space: nowrap; }
+    th { background: #f9fafb; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .strike { text-decoration: line-through; color: #6b7280; font-size: 12px; margin-right: 6px; }
+    .promo { font-weight: 700; color: #0f766e; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1 style="margin:0;font-size:22px;">Daftar Harga Katalog</h1>
+        <div class="meta" id="metaInfo">Memuat metadata...</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Cari SKU, OEM, nama barang..." />
+      <select id="categoryFilter">
+        <option value="">Semua Kategori</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>OEM</th>
+            <th>Brand</th>
+            <th>Kategori</th>
+            <th>Nama Barang</th>
+            <th>Satuan</th>
+            <th class="num">Harga</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="7">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const fmtIDR = (n) => new Intl.NumberFormat("id-ID", {
+      style: "currency", currency: "IDR", maximumFractionDigits: 0
+    }).format(n);
+
+    const today = new Date().toISOString().slice(0, 10);
+    let items = [];
+
+    function isPromoActive(item) {
+      if (item.promo_price == null) return false;
+      if (!item.promo_end) return true;
+      return today <= item.promo_end;
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+
+      const filtered = items.filter((it) => {
+        const matchCat = !cat || it.category === cat;
+        const text = `${it.sku} ${it.oem || ""} ${it.brand} ${it.name}`.toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+
+      const tbody = document.getElementById("rows");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7">Data tidak ditemukan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((it) => {
+        const promo = isPromoActive(it);
+        const priceHtml = promo
+          ? `<span class="strike">${fmtIDR(it.price_list)}</span><span class="promo">${fmtIDR(it.promo_price)}</span>`
+          : fmtIDR(it.price_list);
+
+        return `
+          <tr>
+            <td><strong>${it.sku}</strong></td>
+            <td>${it.oem || "-"}</td>
+            <td>${it.brand}</td>
+            <td>${it.category}</td>
+            <td>${it.name}</td>
+            <td>${it.unit}</td>
+            <td class="num">${priceHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function init() {
+      const metaRes = await fetch("./meta.json", { cache: "no-store" });
+      const meta = await metaRes.json();
+      document.getElementById("metaInfo").textContent =
+        `Versi: ${meta.catalog_version} · Update: ${meta.updated_at} · ${meta.promo_note || ""}`;
+
+      const v = encodeURIComponent(meta.catalog_version || Date.now());
+      const catRes = await fetch(`./catalog.json?v=${v}`, { cache: "no-store" });
+      items = await catRes.json();
+
+      const cats = [...new Set(items.map((x) => x.category))].sort();
+      const sel = document.getElementById("categoryFilter");
+      cats.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      });
+
+      render();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("categoryFilter").addEventListener("change", render);
+    init();
+  </script>
+</body>
+</html>

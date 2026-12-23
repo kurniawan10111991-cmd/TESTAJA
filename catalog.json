@@ -1,0 +1,46 @@
+[
+  {
+    "sku": "ALT-001",
+    "oem": "27060-0Y040",
+    "brand": "DENSO",
+    "category": "ELECTRICAL",
+    "name": "ALTERNATOR ASSY 12V",
+    "unit": "PCS",
+    "price_list": 1450000,
+    "promo_price": null,
+    "promo_end": null
+  },
+  {
+    "sku": "BRK-104",
+    "oem": "06455-K59-A71",
+    "brand": "TAKAYAMA",
+    "category": "BRAKE",
+    "name": "KAMPAS REM DEPAN",
+    "unit": "SET",
+    "price_list": 38500,
+    "promo_price": 34000,
+    "promo_end": "2026-12-31"
+  },
+  {
+    "sku": "IGN-209",
+    "oem": "30410-KWN-901",
+    "brand": "TAKAYAMA",
+    "category": "ELECTRICAL",
+    "name": "CDI UNIT RACING",
+    "unit": "PCS",
+    "price_list": 215000,
+    "promo_price": 195000,
+    "promo_end": "2026-12-31"
+  },
+  {
+    "sku": "FLT-012",
+    "oem": "15410-MFJ-D01",
+    "brand": "SAKURA",
+    "category": "FILTER",
+    "name": "FILTER OLI SPIN-ON",
+    "unit": "PCS",
+    "price_list": 42000,
+    "promo_price": null,
+    "promo_end": null
+  }
+]
